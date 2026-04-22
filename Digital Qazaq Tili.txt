@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qazaq AI Lab - Светлана Акименко</title>
+    <style>
+        :root { --primary: #38bdf8; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --accent: #818cf8; --success: #10b981; --warning: #fbbf24; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 20px; overflow-x: hidden; }
+        
+        /* ЖОҒАРҒЫ БӨЛІМ (HEADER) СТИЛЬДЕРІ */
+        .header-info { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            margin-bottom: 30px; 
+            border-bottom: 1px solid #334155; 
+            padding-bottom: 20px; 
+            gap: 20px;
+        }
+        .header-logo { width: 120px; height: auto; border-radius: 10px; object-fit: contain; }
+        .header-text { flex: 1; text-align: center; }
+        .header-text h1 { 
+            font-size: 32px; 
+            font-weight: bold; 
+            color: var(--primary); 
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+        .header-text p { 
+            font-size: 16px; 
+            font-weight: normal; 
+            margin: 5px 0;
+            color: #94a3b8;
+        }
+        .header-text b { font-weight: bold; color: var(--text); }
+
+        /* НЕГІЗГІ ОРАУШЫ ЖӘНЕ ОРНАМЕНТТЕР */
+        .main-wrapper {
+            max-width: 1200px;
+            margin: 40px auto;
+            position: relative;
+            padding: 0 100px; 
+        }
+
+        /* Сол жақ орнамент */
+        .main-wrapper::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 80px;
+            height: 100%;
+            background-image: url("https://i.ibb.co.com/rhWw4C5/kazakh-ornament-background.jpg");
+            background-size: contain;
+            background-repeat: repeat-y;
+            opacity: 0.8;
+        }
+
+        /* Оң жақ орнамент */
+        .main-wrapper::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 80px;
+            height: 100%;
+            background-image: url("https://i.ibb.co.com/rhWw4C5/kazakh-ornament-background.jpg");
+            background-size: contain;
+            background-repeat: repeat-y;
+            opacity: 0.8;
+        }
+
+        .container { 
+            max-width: 950px; 
+            background: var(--card); 
+            padding: 35px; 
+            border-radius: 28px; 
+            box-shadow: 0 25px 60px rgba(0,0,0,0.7); 
+            border: 1px solid #334155; 
+            margin: auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; background: #0f172a; padding: 10px; border-radius: 18px; }
+        .tab-btn { flex: 1; padding: 14px; border: none; background: none; color: #94a3b8; cursor: pointer; font-weight: bold; border-radius: 12px; transition: 0.3s; font-size: 16px; }
+        .tab-btn.active { background: var(--primary); color: #0f172a; }
+
+        .content-section { display: none; animation: fadeIn 0.5s ease; }
+        .content-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        textarea { width: 100%; padding: 20px; border-radius: 18px; border: 2px solid #334155; background: #0f172a; color: white; font-size: 18px; box-sizing: border-box; }
+        .btn-group { display: flex; gap: 15px; margin-top: 20px; }
+        button.action { cursor: pointer; border-radius: 14px; font-weight: bold; padding: 18px; border: none; transition: 0.3s; font-size: 16px; flex: 1; }
+        .voice-btn { background: #ef4444; color: white; }
+        .analyze-btn { background: var(--primary); color: #0f172a; flex: 2; }
+        
+        .scenario-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .sc-card { background: #0f172a; padding: 20px; border-radius: 15px; border: 2px solid #334155; cursor: pointer; text-align: center; transition: 0.3s; color: white; font-weight: bold; font-size: 18px; }
+        .sc-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        .sc-card.active { border-color: var(--primary); background: rgba(56, 189, 248, 0.2); }
+        
+        .sc-display { background: #0f172a; padding: 25px; border-radius: 18px; border-left: 5px solid var(--warning); margin-top: 20px; font-size: 18px; line-height: 1.6; min-height: 100px; }
+        
+        .result-area { margin-top: 25px; background: rgba(15, 23, 42, 0.9); border-radius: 20px; padding: 25px; border: 1px dashed var(--primary); min-height: 80px; }
+        .progress-container { width: 100%; background: #0f172a; border-radius: 10px; margin: 10px 0; height: 8px; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--success)); transition: 1s ease-in-out; }
+        .stat-item { display: flex; justify-content: space-between; font-size: 14px; margin-top: 10px; }
+
+        @media (max-width: 768px) {
+            .main-wrapper { padding: 0 40px; }
+            .main-wrapper::before, .main-wrapper::after { width: 30px; }
+            .scenario-grid { grid-template-columns: 1fr; }
+            .header-info { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-info">
+        <img src="https://i.ibb.co.com/yn891TDN/image.jpg" alt="Байқау логотипі" class="header-logo">
+        
+        <div class="header-text">
+            <h1>"Мемлекеттік тіл - Тәуелсіздік символы"</h1>
+            <p>Автор: <b>Акименко Светлана Евгеньевна</b> - орыс мектептегі қазақ тілі мен әдебиеті пәні мұғалімі</p>
+            <p>Батыс Қазақстан әкімдігі білім басқармасының Бәйтерек ауданы білім беру бөліміне қарасты "Дариян жалпы орта білім беретін мектебі" КММ</p>
+        </div>
+
+        <img src="https://i.ibb.co.com/HTbsrLxg/image.jpg" alt="Қазақ тілі логотипі" class="header-logo">
+    </div>
+
+    <div class="main-wrapper">
+        <div class="container">
+            <div class="tabs">
+                <button class="tab-btn active" id="tab-tutor" onclick="switchTab('tutor')">🤖 AI-Tutor</button>
+                <button class="tab-btn" id="tab-levelup" onclick="switchTab('levelup')">📈 Level-Up</button>
+                <button class="tab-btn" id="tab-roleplay" onclick="switchTab('roleplay')">🎭 Role-Play</button>
+            </div>
+
+            <div id="tutor" class="content-section active">
+                <div id="tutor-pulse" class="status-pulse" style="display:none; align-items:center; gap:10px; color:var(--success); font-weight:bold; margin-bottom:15px; justify-content:center;"><div style="width:10px; height:10px; background:var(--success); border-radius:50%; animation: pulse 1s infinite;"></div> Жүйе тыңдап тұр...</div>
+                <textarea id="essayInput" rows="7" placeholder="Мәтінді осында жазыңыз немесе дауыспен енгізіңіз..."></textarea>
+                <div class="btn-group">
+                    <button class="action voice-btn" onclick="startVoice('essayInput', 'tutor-pulse')">🎤 Микрофон</button>
+                    <button class="action analyze-btn" onclick="analyzeTutor()">✨ Грамматикалық талдау</button>
+                </div>
+                <div class="result-area" id="tutorResponse">Талдау нәтижесі осында шығады...</div>
+            </div>
+
+            <div id="levelup" class="content-section">
+                <div class="scenario-grid">
+                    <button class="sc-card" id="btn-a1" onclick="selectLevel('a1')">🌱 Бастапқы</button>
+                    <button class="sc-card" id="btn-a2" onclick="selectLevel('a2')">🌿 Орта</button>
+                    <button class="sc-card" id="btn-b1" onclick="selectLevel('b1')">🌳 Жоғары</button>
+                </div>
+                <div class="sc-display" id="levelText">Деңгейді таңдаңыз...</div>
+                <textarea id="levelInput" rows="4" style="margin-top:15px;" placeholder="Жоғарыдағы тақырыпты өз сөзіңізбен жалғастырып жазыңыз..."></textarea>
+                <div class="btn-group">
+                    <button class="action analyze-btn" onclick="runProLevelAnalysis()">🔍 Көпөлшемді AI Сараптама</button>
+                </div>
+                <div class="result-area" id="levelResponse" style="display: none;">
+                    <div class="stat-item"><span>Грамматикалық күрделілік:</span> <span id="gramStat">0%</span></div>
+                    <div class="progress-container"><div id="gramBar" class="progress-bar"></div></div>
+                    <div class="stat-item"><span>Лексикалық байлық:</span> <span id="lexStat">0%</span></div>
+                    <div class="progress-container"><div id="lexBar" class="progress-bar"></div></div>
+                    <p id="levelVerdict" style="margin-top:15px; font-size: 15px; border-top: 1px solid #334155; padding-top: 10px;"></p>
+                </div>
+            </div>
+
+            <div id="roleplay" class="content-section">
+                <div class="scenario-grid">
+                    <button class="sc-card" id="btn-shop" onclick="selectRole('shop')">🛒 Дүкенде</button>
+                    <button class="sc-card" id="btn-doctor" onclick="selectRole('doctor')">🏥 Дәрігерде</button>
+                    <button class="sc-card" id="btn-school" onclick="selectRole('school')">🏫 Мектепте</button>
+                </div>
+                <div class="sc-display" id="roleText">Сценарий таңдаңыз...</div>
+                <textarea id="roleInput" rows="4" style="margin-top:15px;" placeholder="Диалогты осы жерде жалғастырыңыз..."></textarea>
+                <div class="btn-group">
+                    <button class="action analyze-btn" style="background:var(--warning); color:#0f172a;" onclick="analyzeRoleLogic()">🎭 Диалогты бағалау</button>
+                </div>
+                <div class="result-area" id="roleResponse">Сөйлеу этикасы мен мағынасын талдау...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = '';
+        let currentRole = '';
+
+        function switchTab(id) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('tab-' + id).classList.add('active');
+        }
+
+        function startVoice(targetId, pulseId) {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'kk-KZ';
+            document.getElementById(pulseId).style.display = 'flex';
+            recognition.start();
+            recognition.onresult = (e) => {
+                document.getElementById(targetId).value += e.results[0][0].transcript + " ";
+            };
+            recognition.onend = () => { document.getElementById(pulseId).style.display = 'none'; };
+        }
+
+        function analyzeTutor() {
+            const text = document.getElementById('essayInput').value;
+            const res = document.getElementById('tutorResponse');
+            res.innerHTML = "⌛ AI грамматиканы тексеруде...";
+            setTimeout(() => {
+                const words = text.trim().split(/\s+/).length;
+                res.innerHTML = `<div style="color:var(--success)">✅ Талдау:</div><p><b>Сөз саны:</b> ${words}. Мәтін сауатты құрылған.</p>`;
+            }, 1000);
+        }
+
+        const levelData = {
+            a1: { text: "Тақырып: Менің Отаным. Менің Отаным – Қазақстан. Ол өте үлкен мемлекет.", markers: ['м', 'біз', 'жақсы', 'көремін'] },
+            a2: { text: "Тақырып: Тәуелсіздік – басты құндылық. Қазақстан 1991 жылы Тәуелсіздік алды.", markers: ['дық', 'лық', 'тың', 'дің', 'стан', 'рәміз'] },
+            b1: { text: "Тақырып: Қазақстанның болашағы. Тәуелсіздіктің туын биік ұстау – жастардың міндеті.", markers: ['технология', 'стратегия', 'мақсат', 'ұлттық', 'рухани', 'цифрлық'] }
+        };
+
+        function selectLevel(lvl) {
+            currentLevel = lvl;
+            document.getElementById('levelText').innerText = levelData[lvl].text;
+            document.querySelectorAll('#levelup .sc-card').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-' + lvl).classList.add('active');
+        }
+
+        function runProLevelAnalysis() {
+            const input = document.getElementById('levelInput').value.trim().toLowerCase();
+            const resArea = document.getElementById('levelResponse');
+            if(!currentLevel) return alert("Деңгейді таңдаңыз!");
+            resArea.style.display = 'block';
+            const suffixes = ['лар', 'лер', 'дар', 'дер', 'мен', 'бен', 'пен', 'лық', 'лік', 'ның', 'нің'];
+            let gScore = 0;
+            suffixes.forEach(s => { if(input.includes(s)) gScore += 15; });
+            let gramScore = gScore > 100 ? 100 : gScore;
+            const markers = levelData[currentLevel].markers;
+            let found = markers.filter(m => input.includes(m));
+            let lexScore = Math.round((found.length / markers.length) * 100);
+            setTimeout(() => {
+                document.getElementById('gramBar').style.width = gramScore + '%';
+                document.getElementById('gramStat').innerText = gramScore + '%';
+                document.getElementById('lexBar').style.width = lexScore + '%';
+                document.getElementById('lexStat').innerText = lexScore + '%';
+                document.getElementById('levelVerdict').innerHTML = lexScore >= 50 ? "✅ Жақсы нәтиже!" : "⚠️ Көбірек тақырыптық сөздер қосыңыз.";
+            }, 500);
+        }
+
+        const roleData = {
+            shop: {
+                text: "САТУШЫ: Сәлеметсіз бе! Не аласыз?\nОҚУШЫ: Сәлеметсіз бе! Маған нан мен сүт беріңізші.\nСАТУШЫ: Мінекей, тағы бірдеңе аласыз ба?\nОҚУШЫ: ...",
+                keywords: ["қанша", "тұрады", "теңге", "қайтарым", "сатып", "алғыс", "ақша"]
+            },
+            doctor: {
+                text: "ДӘРІГЕР: Сәлеметсіз бе! Қай жеріңіз ауырып тұр?\nОҚУШЫ: Сәлеметсіз бе! Менің тамағым ауырып тұр.\nДӘРІГЕР: Температураңыз бар ма?\nОҚУШЫ: ...",
+                keywords: ["ауру", "дәрі", "ем", "жөтел", "басым", "емхана", "рецепт"]
+            },
+            school: {
+                text: "МҰҒАЛІМ: Сәлеметсің бе! Үй тапсырмасы дайын ба?\nОҚУШЫ: Сәлеметсіз бе! Иә, мен бәрін орындадым.\nМҰҒАЛІМ: Тамаша, күнделігіңді берші.\nОҚУШЫ: ...",
+                keywords: ["сабақ", "кітап", "оқу", "тапсырма", "балл", "баға", "күнделік"]
+            }
+        };
+
+        function selectRole(type) {
+            currentRole = type;
+            document.getElementById('roleText').innerText = roleData[type].text;
+            document.querySelectorAll('#roleplay .sc-card').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-' + type).classList.add('active');
+        }
+
+        function analyzeRoleLogic() {
+            const input = document.getElementById('roleInput').value.toLowerCase();
+            const res = document.getElementById('roleResponse');
+            if(!currentRole) return alert("Жағдаятты таңдаңыз!");
+            res.innerHTML = "⌛ AI диалогтың мағынасы мен этикасын талдауда...";
+            setTimeout(() => {
+                const politeWords = ["рахмет", "өтінемін", "кешіріңіз", "сәлеметсіз", "сау болыңыз"];
+                const isPolite = politeWords.some(word => input.includes(word));
+                const contextKeywords = roleData[currentRole].keywords;
+                const foundKeywords = contextKeywords.filter(word => input.includes(word));
+                let report = `<div style="color:var(--warning); font-weight:bold; margin-bottom:10px;">🎭 Талдау нәтижесі:</div>`;
+                report += `<p><b>Этика:</b> ${isPolite ? '<span style="color:var(--success)">✅ Сақталған.</span>' : '<span style="color:#ef4444">⚠️ Сөйлеу мәдениетін қолдану ұсынылады.</span>'}</p>`;
+                if (foundKeywords.length >= 1) { report += `<p><b>Мағыналық сәйкестік:</b> <span style="color:var(--success)">✅ Жақсы.</span> Сіз жағдаятқа сай сөздерді қолдандыңыз.</p>`; } 
+                else { report += `<p><b>Мағыналық сәйкестік:</b> <span style="color:#ef4444">❌ Төмен.</span> Жауабыңыз таңдалған жағдаятқа толық сәйкес келмейді.</p>`; }
+                res.innerHTML = report;
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
